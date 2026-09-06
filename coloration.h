@@ -13,7 +13,7 @@
 
 
 //Version du programme:
-#define VERSION "0.7.3"
+#define VERSION "0.8.0"
 
 //Valeurs Macros:
 #define NBRE_CAR_MAX_PAR_LIGNE 499

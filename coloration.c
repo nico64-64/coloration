@@ -1111,7 +1111,7 @@ int main (int argc, char* argv[])
 			{print_msg((char*) keyname(input));} //affichage du caractère reçu (son "nom"...)
 			if (element_debogue == 'i' && strcmp(keyname(input), "^D") != 0 && strcmp(keyname(input), "M-#") != 0 && strcmp(keyname(input), "^Q") != 0)
 			{input = -1;} //dans ce mode de débogage, l'input ne doit pas être interprété, sauf ces 3 keys
-			else if (element_debogue == 'f')
+			else if (element_debogue == 'f' && strcmp(keyname(input), "^D") != 0 && strcmp(keyname(input), "M-B") && strcmp(keyname(input), "M-#") != 0 && strcmp(keyname(input), "^Q") != 0)
 			{refresh(); sleep(1);}
 		}
 		else if (debogage && element_debogue == 'n') //mode input (raw)
@@ -1263,7 +1263,57 @@ int main (int argc, char* argv[])
 			break;
 		
 		case KEY_SR: //Shift + flèche haut: désélectionner jusqu'à la ligne précédente
-			//...
+			if (selection_en_cours && (selection.ldebut->num < ln_mod->num || selection.ydebut < pos_y) && ((x == selection.xfin + 1 && selection.yfin == pos_y && selection.lfin == ln_mod) || (x == 4 && selection.xfin == COLS - 2 && selection.yfin == pos_y - 1 && selection.lfin == ln_mod) || (x == 4 && selection.lfin == ln_mod->precedent && selection.yfin == ln_mod->precedent->multiligne && selection.xfin == longueur_str(ln_mod->precedent->txt) % (COLS - 5) + 4)))
+			{
+				if (y == 1) //on est à la première ligne sur l'écran
+				{premiere_ligne--; rafraichir(); y += ln_mod->precedent->multiligne; mv(y, x);}
+				
+				//Désélectionne la partie sélectionnée de la ligne:
+				buffint = x;
+				for (; x > 4; x--)
+				{
+					if (relativise_pos(ln_mod->txt, x - 5 + (pos_y - 1) * (COLS - 5)) != POSITION_ACTUELLE - 1)
+					{selection.txt[strlen(selection.txt) - 2] = '\000';}
+					else
+					{selection.txt[strlen(selection.txt) - 1] = '\000';}
+				}
+				
+				//Change de ligne ou de position y dans la ligne:
+				if (selection.txt[strlen(selection.txt) - 1] != '\n')
+				{err_printf(12, "Corruption de la sélection! Trouvé %c au lieu de \\n", selection.txt[strlen(selection.txt) - 1]); break;}
+				selection.txt[strlen(selection.txt) - 1] = '\000';
+				if (pos_y > 1)
+				{pos_y--; x = (COLS - 2);}
+				else
+				{ln_mod = ln_mod->precedent; pos_y = ln_mod->multiligne; x = longueur_str(ln_mod->txt) % (COLS - 5) + 4;}
+				mv(y - 1, x)
+				
+				//Désélectionne la partie nécessaire de la ligne précédente:
+				for (; x > buffint; x--)
+				{
+					if (relativise_pos(ln_mod->txt, x - 5 + (pos_y - 1) * (COLS - 5)) != POSITION_ACTUELLE - 1)
+					{selection.txt[strlen(selection.txt) - 2] = '\000';}
+					else
+					{selection.txt[strlen(selection.txt) - 1] = '\000';}
+				}
+				
+				//Ajustement positionnels finaux:
+				if (x > 4 || pos_y > 1)
+				{
+					selection.lfin = ln_mod;
+					selection.yfin = pos_y;
+					selection.xfin = x - 1;
+				}
+				else
+				{
+					x = 4;
+					selection.lfin = ln_mod->precedent;
+					selection.yfin = ln_mod->precedent->multiligne;
+					selection.xfin = longueur_str(ln_mod->precedent->txt) % (COLS - 5) + 4;
+				}
+				mv(y, x);
+				rafraichir();
+			}
 			break;
 		
 		case KEY_SF: //Shift + flèche bas: sélectionner jusqu'à la ligne suivante
@@ -1332,7 +1382,7 @@ int main (int argc, char* argv[])
 				}
 				
 				//Sélectionne le nécessaire sur cette 2e ligne:
-				for (; x < buffint2; x++)
+				for (; x <= buffint2; x++)
 				{
 					buffer[0] = ln_mod->txt[POSITION_ACTUELLE];
 					buffer[1] = ln_mod->txt[POSITION_ACTUELLE + 1];
@@ -1345,7 +1395,22 @@ int main (int argc, char* argv[])
 				
 				//Trouve la position finale:
 				if (ln_mod->tag != 0)
-				{selection.xfin = x; x++;}
+				{
+					if (x > 4)
+					{selection.xfin = x - 1;}
+					else if (pos_y > 1)
+					{
+						selection.lfin = ln_mod;
+						selection.yfin = pos_y - 1;
+						selection.xfin = COLS - 2;
+					}
+					else
+					{
+						selection.lfin = ln_mod->precedent;
+						selection.yfin = selection.lfin->multiligne;
+						selection.xfin = longueur_str(selection.lfin->txt) % (COLS - 5) + 4;
+					}
+				}
 				mv(y, x);
 				rafraichir();
 			}
