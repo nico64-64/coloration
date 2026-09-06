@@ -1245,6 +1245,27 @@ int main (int argc, char* argv[])
 			{mv(y, x + 1);}
 			break;
 		
+		case KEY_HOME: //Home = début de la ligne
+			x = 4;
+			y += 1 - pos_y;
+			pos_y = 1;
+			mv(y, x);
+			break;
+		
+		case KEY_END: //End = fin de la ligne
+			while (y + ln_mod->multiligne - pos_y > LINES - 4) //la fin de cette ligne est en dehors de l'écran
+			{
+				premiere_ligne++;
+				pos_y++;
+				y += 1 - trouve_ligne(premiere_ligne - 1)->multiligne; //compense l'éventuel décalage causé par une ancienne première ligne multiligne
+				rafraichir();
+			}
+			x = longueur_str(ln_mod->txt) - (ln_mod->multiligne - 1) * (COLS - 5) + 4;
+			y += ln_mod->multiligne - pos_y;
+			pos_y = ln_mod->multiligne;
+			mv(y, x);
+			break;
+		
 		case KEY_SRIGHT: //Shift + flèche droite: sélectionner le prochain caractère
 			if (!selection_en_cours || ((ln_mod->num != selection.lfin->num || x != selection.xfin + 1 || pos_y != selection.yfin) && (ln_mod->num != selection.lfin->num || x != 4 || pos_y != selection.yfin + 1 || selection.xfin != COLS - 2) && (ln_mod->num != selection.lfin->num + 1 || x != 4 || pos_y != 1 || selection.txt[strlen(selection.txt) - 1] != '\n')))
 			{debuter_selection();}
@@ -1262,6 +1283,144 @@ int main (int argc, char* argv[])
 			}
 			break;
 		
+		case KEY_SELECT: //Touche qui n'existe plus sur aucun clavier depuis plusieurs décennies: je l'émule pour indiquer qu'il faut sélectionner le caractère qui se trouve sous le curseur
+			if (strlen(selection.txt) == sizeof(selection.txt) - 3) //1 pour le NULL final, 1 pour un potentiel newline et 1 autre au cas où le nouveau serait un accent
+			{print_msg("Vous ne pouvez pas sélectionner plus de texte que ça"); break;}
+			
+			//Enregistrement du newline s'il y a lieu:
+			if (x - 4 == longueur_str(ln_mod->txt) % (COLS - 5) && pos_y == ln_mod->multiligne)
+			{strcat(selection.txt, "\n");}
+			
+			//Enregistrement du nouveau caractère sélectionné:
+			else
+			{
+				buffer[0] = ln_mod->txt[POSITION_ACTUELLE];
+				buffer[1] = ln_mod->txt[POSITION_ACTUELLE + 1];
+				buffer[2] = '\000';
+				if (str_est_un_accent(buffer))
+				{strcat(selection.txt, buffer);}
+				else
+				{buffer[1] = '\000'; strcat(selection.txt, buffer);}
+			}
+			
+			//Enregistrement du nouveau dernier caractère sélectionné:
+			selection.lfin = ln_mod;
+			selection.xfin = x;
+			selection.yfin = pos_y;
+			
+			//Affichage (on stocke x et y dans des buffer parce que afficher_ligne déplace le curseur):
+			buffint = y;
+			buffint2 = x;
+			mv(y - pos_y + 1, 0);
+			afficher_ligne(ln_mod);
+			mv(buffint, buffint2);
+			break;
+		
+		case KEY_MARK: //Touche qui n'existe plus sur aucun clavier depuis plusieurs décennies: je l'émule pour indiquer qu'il faut désélectionner le caractère qui se trouve sous le curseur
+			buffer[0] = selection.txt[strlen(selection.txt) - 2];
+			buffer[1] = selection.txt[strlen(selection.txt) - 1];
+			buffer[2] = '\000';
+			if (str_est_un_accent(buffer))
+			{selection.txt[strlen(selection.txt) - 2] = '\000';}
+			else
+			{selection.txt[strlen(selection.txt) - 1] = '\000';}
+			
+			buffint = y;
+			buffint2 = x;
+			if (!strlen(selection.txt))
+			{selection_en_cours = FALSE;}
+			if (!strlen(selection.txt) && ln_mod->num == selection.lfin->num - 1) //efface la marque de sélection
+			{
+				mv(y - pos_y + 1 + ln_mod->suivant->multiligne, 0);
+				afficher_ligne(trouve_ligne(ln_mod->num + 1));
+			}
+			else
+			{
+				selection.lfin = ln_mod;
+				if (x == 4 && pos_y > 1) //changement de pos_y
+				{selection.xfin = COLS - 2; selection.yfin = pos_y - 1;}
+				else if (x == 4) //changement de ligne
+				{selection.lfin = selection.lfin->precedent; selection.yfin = selection.lfin->multiligne; selection.xfin = 4 + longueur_str(selection.lfin->txt) % (COLS - 5);}
+				else
+				{selection.xfin = x - 1; selection.yfin = pos_y;}
+				mv(y - pos_y + 1, 0);
+				afficher_ligne(ln_mod);
+			}
+			mv(buffint, buffint2);
+			break;
+		
+		case KEY_SHOME: //Shift-Home = sélectionner le début de la ligne
+			if (selection_en_cours && ((x == selection.xfin + 1 && selection.yfin == pos_y && selection.lfin == ln_mod) || (x == 4 && selection.xfin == COLS - 2 && selection.yfin == pos_y - 1 && selection.lfin == ln_mod) || (x == 4 && selection.lfin == ln_mod->precedent && selection.yfin == ln_mod->precedent->multiligne && selection.xfin == longueur_str(ln_mod->precedent->txt) % (COLS - 5) + 4)))
+			{
+				//Désélectionne la partie sélectionnée de la ligne:
+				if (selection.ldebut == ln_mod)
+				{selection.txt[strlen(selection.txt) - POSITION_ACTUELLE + selection.xdebut - 4 + (selection.yfin - 1) * (COLS - 5)] = '\000';}
+				else
+				{selection.txt[strlen(selection.txt) - POSITION_ACTUELLE] = '\000';}
+				
+				//Ajustement positionnels finaux:
+				if (selection.ldebut == ln_mod)
+				{
+					x = selection.xdebut;
+					y -= pos_y - selection.ydebut;
+					pos_y = selection.ydebut;
+				}
+				else
+				{
+					x = 4;
+					y -= pos_y - 1;
+					pos_y = 1;
+				}
+				if (selection.ldebut == ln_mod)
+				{selection_en_cours = FALSE;}
+				else
+				{
+					selection.lfin = ln_mod->precedent;
+					selection.yfin = ln_mod->precedent->multiligne;
+					selection.xfin = longueur_str(ln_mod->precedent->txt) % (COLS - 5) + 4;
+				}
+				mv(y, x);
+				rafraichir();
+			}
+			break;
+		
+		case KEY_SEND: //Shift-End = sélectionner le reste de la ligne
+			if (!selection_en_cours || ((ln_mod->num != selection.lfin->num || x != selection.xfin + 1 || pos_y != selection.yfin) && (ln_mod->num != selection.lfin->num || x != 4 || pos_y != selection.yfin + 1 || selection.xfin != COLS - 2) && (ln_mod->num != selection.lfin->num + 1 || x != 4 || pos_y != 1 || selection.txt[strlen(selection.txt) - 1] != '\n')))
+			{debuter_selection();}
+			if (y == LINES - 4)
+			{premiere_ligne++; rafraichir(); y -= trouve_ligne(premiere_ligne - 1)->multiligne;}
+			
+			//Vérifie qu'on peut sélectionner tout ça:
+			buffint2 = strlen(ln_mod->txt) - POSITION_ACTUELLE;
+			if (strlen(selection.txt) + buffint2 - x > sizeof(selection.txt) - 3)
+			{print_msg("Vous ne pouvez pas sélectionner autant de texte d'un coup"); break;}
+			
+			//Sélectionne tout le reste de la ligne:
+			buffint = strlen(selection.txt);
+			for (int compteur = POSITION_ACTUELLE; ln_mod->txt[compteur] != '\000'; compteur++)
+			{selection.txt[buffint] = ln_mod->txt[compteur]; buffint++;}
+			selection.txt[buffint] = '\000';
+			
+			//Trouve la position finale:
+			x = longueur_str(ln_mod->txt) % (COLS - 5) + 4;
+			y += ln_mod->multiligne - pos_y;
+			pos_y = ln_mod->multiligne;
+			if (x > 4)
+			{
+				selection.xfin = x - 1;
+				selection.yfin = pos_y;
+				selection.lfin = ln_mod;
+			}
+			else
+			{
+				selection.lfin = ln_mod->precedent;
+				selection.yfin = selection.lfin->multiligne;
+				selection.xfin = longueur_str(selection.lfin->txt) % (COLS - 5) + 4;
+			}
+			mv(y, x);
+			rafraichir();
+			break;
+		
 		case KEY_SR: //Shift + flèche haut: désélectionner jusqu'à la ligne précédente
 			if (selection_en_cours && (selection.ldebut->num < ln_mod->num || selection.ydebut < pos_y) && ((x == selection.xfin + 1 && selection.yfin == pos_y && selection.lfin == ln_mod) || (x == 4 && selection.xfin == COLS - 2 && selection.yfin == pos_y - 1 && selection.lfin == ln_mod) || (x == 4 && selection.lfin == ln_mod->precedent && selection.yfin == ln_mod->precedent->multiligne && selection.xfin == longueur_str(ln_mod->precedent->txt) % (COLS - 5) + 4)))
 			{
@@ -1270,6 +1429,8 @@ int main (int argc, char* argv[])
 				
 				//Désélectionne la partie sélectionnée de la ligne:
 				buffint = x;
+				if (selection.ldebut == ln_mod && pos_y - 1 == selection.ydebut && selection.xdebut > buffint)
+				{buffint = selection.xdebut; selection_en_cours = FALSE;}
 				for (; x > 4; x--)
 				{
 					if (relativise_pos(ln_mod->txt, x - 5 + (pos_y - 1) * (COLS - 5)) != POSITION_ACTUELLE - 1)
@@ -1279,7 +1440,7 @@ int main (int argc, char* argv[])
 				}
 				
 				//Change de ligne ou de position y dans la ligne:
-				if (selection.txt[strlen(selection.txt) - 1] != '\n')
+				if (pos_y == 1 && selection.txt[strlen(selection.txt) - 1] != '\n')
 				{err_printf(12, "Corruption de la sélection! Trouvé %c au lieu de \\n", selection.txt[strlen(selection.txt) - 1]); break;}
 				selection.txt[strlen(selection.txt) - 1] = '\000';
 				if (pos_y > 1)
@@ -1361,7 +1522,7 @@ int main (int argc, char* argv[])
 				else
 				{selection.yfin++; pos_y++;}
 				mv(y + 1, 4);
-				if (buffint2 > longueur_str(ln_mod->txt) - (ln_mod->multiligne - 1) * (COLS - 5) + 4)
+				if (pos_y == ln_mod->multiligne && buffint2 > longueur_str(ln_mod->txt) - (ln_mod->multiligne - 1) * (COLS - 5) + 4)
 				{buffint2 = longueur_str(ln_mod->txt) - (ln_mod->multiligne - 1) * (COLS - 5) + 4 - 1;}
 				if (strlen(selection.txt) + buffint2 - x > sizeof(selection.txt) - 3)
 				{
@@ -1414,101 +1575,6 @@ int main (int argc, char* argv[])
 				mv(y, x);
 				rafraichir();
 			}
-			break;
-		
-		case KEY_SELECT: //Touche qui n'existe plus sur aucun clavier depuis plusieurs décennies: je l'émule pour indiquer qu'il faut sélectionner le caractère qui se trouve sous le curseur
-			if (strlen(selection.txt) == sizeof(selection.txt) - 3) //1 pour le NULL final, 1 pour un potentiel newline et 1 autre au cas où le nouveau serait un accent
-			{print_msg("Vous ne pouvez pas sélectionner plus de texte que ça"); break;}
-			
-			//Enregistrement du newline s'il y a lieu:
-			if (x - 4 == longueur_str(ln_mod->txt) % (COLS - 5) && pos_y == ln_mod->multiligne)
-			{strcat(selection.txt, "\n");}
-			
-			//Enregistrement du nouveau caractère sélectionné:
-			else
-			{
-				buffer[0] = ln_mod->txt[POSITION_ACTUELLE];
-				buffer[1] = ln_mod->txt[POSITION_ACTUELLE + 1];
-				buffer[2] = '\000';
-				if (str_est_un_accent(buffer))
-				{strcat(selection.txt, buffer);}
-				else
-				{buffer[1] = '\000'; strcat(selection.txt, buffer);}
-			}
-			
-			//Enregistrement du nouveau dernier caractère sélectionné:
-			selection.lfin = ln_mod;
-			selection.xfin = x;
-			selection.yfin = pos_y;
-			
-			//Affichage (on stocke x et y dans des buffer parce que afficher_ligne déplace le curseur):
-			buffint = y;
-			buffint2 = x;
-			mv(y - pos_y + 1, 0);
-			afficher_ligne(ln_mod);
-			mv(buffint, buffint2);
-			break;
-		
-		case KEY_MARK: //Touche qui n'existe plus sur aucun clavier depuis plusieurs décennies: je l'émule pour indiquer qu'il faut désélectionner le caractère qui se trouve tout de suite après le curseur
-			buffer[0] = selection.txt[strlen(selection.txt) - 2];
-			buffer[1] = selection.txt[strlen(selection.txt) - 1];
-			buffer[2] = '\000';
-			if (str_est_un_accent(buffer))
-			{selection.txt[strlen(selection.txt) - 2] = '\000';}
-			else
-			{selection.txt[strlen(selection.txt) - 1] = '\000';}
-			
-			buffint = y;
-			buffint2 = x;
-			if (!strlen(selection.txt))
-			{selection_en_cours = FALSE;}
-			if (!strlen(selection.txt) && ln_mod->num == selection.lfin->num - 1) //efface la marque de sélection
-			{
-				mv(y - pos_y + 1 + ln_mod->suivant->multiligne, 0);
-				afficher_ligne(trouve_ligne(ln_mod->num + 1));
-			}
-			else
-			{
-				selection.lfin = ln_mod;
-				if (x == 4 && pos_y > 1) //changement de pos_y
-				{selection.xfin = COLS - 2; selection.yfin = pos_y - 1;}
-				else if (x == 4) //changement de ligne
-				{selection.lfin = selection.lfin->precedent; selection.yfin = selection.lfin->multiligne; selection.xfin = 4 + longueur_str(selection.lfin->txt) % (COLS - 5);}
-				else
-				{selection.xfin = x - 1; selection.yfin = pos_y;}
-				mv(y - pos_y + 1, 0);
-				afficher_ligne(ln_mod);
-			}
-			mv(buffint, buffint2);
-			break;
-		
-		case KEY_HOME: //Home = début de la ligne
-			x = 4;
-			y += 1 - pos_y;
-			pos_y = 1;
-			mv(y, x);
-			break;
-		
-		case KEY_END: //End = fin de la ligne
-			while (y + ln_mod->multiligne - pos_y > LINES - 4) //la fin de cette ligne est en dehors de l'écran
-			{
-				premiere_ligne++;
-				pos_y++;
-				y += 1 - trouve_ligne(premiere_ligne - 1)->multiligne; //compense l'éventuel décalage causé par une ancienne première ligne multiligne
-				rafraichir();
-			}
-			x = longueur_str(ln_mod->txt) - (ln_mod->multiligne - 1) * (COLS - 5) + 4;
-			y += ln_mod->multiligne - pos_y;
-			pos_y = ln_mod->multiligne;
-			mv(y, x);
-			break;
-		
-		case KEY_SHOME: //Shift-Home = sélectionner le début de la ligne
-			//...
-			break;
-		
-		case KEY_SEND: //Shift-End = sélectionner le reste de la ligne
-			//...
 			break;
 		
 		case KEY_BACKSPACE: //Backspace = Effacer vers l'arrière
