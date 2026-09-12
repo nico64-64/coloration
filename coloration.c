@@ -558,6 +558,7 @@ void cmd (char commande[])
 	int input = EOF; //input de l'utilisateur (utilisé si commande est NULL)
 	int pos = 0; //position dans _cmd (nbre de caractères lus) (utilisé si commande est NULL)
 	int buffint = 0;
+	int buffint2 = 0;
 	char _cmd[75] = ""; //commande à exécuter (soit "commande" ou la commande reçue de l'utilisateur si c'est NULL)
 	char mot[4][25]; //array qui contiendra les différents mots (jusqu'à 4) de la commande une fois parsée
 	ligne* buffln = NULL;
@@ -747,6 +748,47 @@ void cmd (char commande[])
 		{ouvrir(mot[1]);}
 	}
 	
+	//Copier:
+	else if (!strcmp(mot[0], "copier") || !strcmp(mot[0], "cp"))
+	{
+		if (selection_en_cours)
+		{strcpy(pastebuffer, selection.txt);}
+		else
+		{rafraichir(); print_msg("Veuillez sélectionner du texte à copier");}
+	}
+	
+	//Coller:
+	else if (!strcmp(mot[0], "coller"))
+	{
+		if (pastebuffer[0] != '\000')
+		{ungetch(KEY_REFERENCE);}
+		else
+		{rafraichir(); print_msg("Veuillez copier du texte d'abord");}
+	}
+	
+	//Compter les caractères:
+	else if (!strcmp(mot[0], "compter"))
+	{
+		if (selection_en_cours)
+		{
+			sprintf(_cmd, "%d caractères sélectionnés, %ld octets", longueur_str(selection.txt), strlen(selection.txt));
+			print_msg(_cmd); //_cmd sert ici de buffer
+		}
+		else
+		{
+			buffln = DEBUT_FICHIER.suivant;
+			buffint = 0;
+			while (buffln != &FIN_FICHIER)
+			{
+				buffint += longueur_str(buffln->txt);
+				buffint2 += strlen(buffln->txt);
+				buffln = buffln->suivant;
+			}
+			sprintf(_cmd, "%d caractères total, %d octets", buffint, buffint2);
+			print_msg(_cmd); //_cmd sert ici de buffer
+		}
+	}
+	
 	//Activer/Désactiver la coloration syntaxique:
 	else if (!strcmp(mot[0], "coloration") || !strcmp(mot[0], "syntaxe") || !strcmp(mot[0], "couleur") || !strcmp(mot[0], "couleurs"))
 	{
@@ -927,7 +969,6 @@ int main (int argc, char* argv[])
 {
 	int input = ERR; //caractère reçu en input (doit être déclaré int pour accepter les accents, Ctrl-car., etc.)
 	bool touche_emulee = TRUE; //la "1ère touche appuyée/simulée" est en fait un 0 qui sert juste à afficher les messages si nécessaire
-	int emulation_en_attente = 0; //2e touche en attente d'être émulée
 	char buffer[80] = "";
 	int buffint;
 	int buffint2;
@@ -948,11 +989,9 @@ int main (int argc, char* argv[])
 	//Ajustement du nom du fichier de réglage (si nécessaire):
 	if (nom_fconfig[0] == '~' && nom_fconfig[1] == '/')
 	{
-		//#pragma GCC diagnostic ignored "-Wformat-overflow"
 		for (int compteur = 2; nom_fconfig[compteur] != '\000'; compteur++)
 		{buffer[compteur - 2] = nom_fconfig[compteur-1]; buffer[compteur-1] = nom_fconfig[compteur]; buffer[compteur] = '\000';}
 		sprintf(nom_fconfig, "%s%s", getenv("HOME"), buffer);
-		//#pragma GCC diagnostic warning "-Wformat-overflow"
 	}
 	
 	//Lecture des réglages (paramètres avancés):
@@ -961,11 +1000,9 @@ int main (int argc, char* argv[])
 	//Ajustement du nom du fichier de log d'erreurs (si nécessaire):
 	if (nom_ferreur[0] == '~' && nom_ferreur[1] == '/')
 	{
-		//#pragma GCC diagnostic ignored "-Wformat-overflow"
 		for (int compteur = 2; nom_ferreur[compteur] != '\000'; compteur++)
 		{buffer[compteur - 2] = nom_ferreur[compteur-1]; buffer[compteur-1] = nom_ferreur[compteur]; buffer[compteur] = '\000';}
 		sprintf(nom_ferreur, "%s%s", getenv("HOME"), buffer);
-		//#pragma GCC diagnostic warning "-Wformat-overflow"
 	}
 	
 	//Indication de l'ouverture de l'application si le log des erreurs est activé:
@@ -983,11 +1020,9 @@ int main (int argc, char* argv[])
 	//Ajustement du nom du fichier de sauvegarde des accents (si nécessaire):
 	if (nom_faccents[0] == '~' && nom_faccents[1] == '/')
 	{
-		//#pragma GCC diagnostic ignored "-Wformat-overflow"
 		for (int compteur = 2; nom_faccents[compteur] != '\000'; compteur++)
 		{buffer[compteur - 2] = nom_faccents[compteur-1]; buffer[compteur-1] = nom_faccents[compteur]; buffer[compteur] = '\000';}
 		sprintf(nom_faccents, "%s%s", getenv("HOME"), buffer);
-		//#pragma GCC diagnostic warning "-Wformat-overflow"
 	}
 	
 	//Lecture de la base de données des accents:
@@ -1271,7 +1306,7 @@ int main (int argc, char* argv[])
 			{debuter_selection();}
 			touche_emulee = TRUE;
 			input = KEY_SELECT;
-			emulation_en_attente = KEY_RIGHT;
+			ungetch(KEY_RIGHT);
 			break;
 		
 		case KEY_SLEFT: //Shift + flèche gauche: désélectionner le caractère précédent
@@ -1279,7 +1314,7 @@ int main (int argc, char* argv[])
 			{
 				touche_emulee = TRUE;
 				input = KEY_LEFT;
-				emulation_en_attente = KEY_MARK;
+				ungetch(KEY_MARK);
 			}
 			break;
 		
@@ -1578,9 +1613,34 @@ int main (int argc, char* argv[])
 			break;
 		
 		case KEY_BACKSPACE: //Backspace = Effacer vers l'arrière
-			if (selection_en_cours)
-			{selection_en_cours = FALSE; rafraichir();}
 			fichier_sauvegarde = FALSE;
+			if (selection_en_cours && ((ln_mod->num == selection.lfin->num && ((x == selection.xfin + 1 && pos_y == selection.yfin) || (x == 4 && pos_y == selection.yfin + 1 && selection.xfin == COLS - 2))) || (ln_mod->num == selection.lfin->num + 1 && x == 4 && pos_y == 1 && selection.yfin == selection.lfin->multiligne && selection.xfin == 4 + longueur_str(ln_mod->precedent->txt) % (COLS - 5)))) //effacer la sélection
+			{
+				if (selection.ldebut->num < premiere_ligne)
+				{aller_a(selection.ldebut->num);}
+				else
+				{
+					while (ln_mod->num > selection.ldebut->num)
+					{
+						ln_mod = ln_mod->precedent;
+						y -= pos_y - 1 + ln_mod->multiligne;
+						pos_y = 1;
+						mv(y, 4);
+					}
+				}
+				y += selection.ydebut - 1;
+				pos_y = selection.ydebut;
+				x = selection.xdebut;
+				mv(y, x);
+				buffint = OK;
+				for (int compteur = 0; compteur < longueur_str(selection.txt) && buffint != ERR; compteur++)
+				{buffint = ungetch(KEY_DC);}
+				if (buffint == ERR)
+				{print_msg("Oups! File pleine!");}
+				selection_en_cours = FALSE;
+			}
+			else if (selection_en_cours)
+			{selection_en_cours = FALSE; rafraichir();}
 			if (x == 4 && pos_y == 1) //effacer un newline
 			{
 				if (y == 1)
@@ -1689,6 +1749,31 @@ int main (int argc, char* argv[])
 			}
 			break;
 		
+		case KEY_REFERENCE: //Touche qui n'existe plus sur aucun clavier depuis plusieurs décennies: je l'émule (dans le processus de collage) pour indiquer qu'il faut écrire la première lettre du pastebuffer dans le fichier
+			buffer[0] = pastebuffer[0];
+			buffer[1] = pastebuffer[1];
+			buffer[2] = '\000';
+			if (str_est_un_accent(buffer))
+			{
+				if (pastebuffer[2] != '\000')
+				{ungetch(KEY_REFERENCE);}
+				ungetch(131);
+				ungetch(match_accent_str(buffer));
+				buffint = 1;
+			}
+			else
+			{
+				buffint = 0;
+				if (pastebuffer[1] != '\000')
+				{ungetch(KEY_REFERENCE);}
+				if (pastebuffer[0] == '\n')
+				{pastebuffer[0] = 13;} //^M (Enter)
+				ungetch(pastebuffer[0]);
+			}
+			for (unsigned compteur = 0; compteur < strlen(pastebuffer); compteur++)
+			{pastebuffer[compteur] = pastebuffer[compteur + 1 + buffint];}
+			break;
+		
 		default:
 			if (isprint(input) || est_un_accent(input))
 			//Caractères imprimables:
@@ -1703,7 +1788,7 @@ int main (int argc, char* argv[])
 				mv(y - pos_y + 1, x); //Pour que la ligne s'affiche au bon endroit, le curseur doit être dans la première ligne de la ligne... (le +1 vient du fait que multiligne commence à 1)
 				buffint2 = ln_mod->multiligne; //Cette valeur sera peut-être modifiée par notre ajout, et si c'est le cas, il va falloir redessiner l'écran au complet, alors on doit garder une copie de cette valeur...
 				if (insere_car(ln_mod->txt, input, POSITION_ACTUELLE, sizeof(ln_mod->txt)) == ERREUR) //Insertion du caractère dans la ligne! (relativise_pos compense pour les accents)
-				{erreur(40, "Ce caractère a été détecté comme étant imprimable, mais ne l'est pas. Quoi?!"); erreur(0, "..."); break;} //Ne devrait jamais arriver (sauf si je me plante comme il faut dans mon code), mais bon...
+				{erreur(60, "Ce caractère a été détecté comme étant imprimable, mais ne l'est pas. Quoi?!"); erreur(0, "..."); break;} //Ne devrait jamais arriver (sauf si je me plante comme il faut dans mon code), mais bon...
 				verifie_syntaxe(); //Vérification de la syntaxe de cette ligne (ainsi que de toutes les autres...)
 				
 				//Affichage et Positionnement:
@@ -1780,6 +1865,32 @@ int main (int argc, char* argv[])
 					cmd("compiler");
 					break;
 				
+				case 'W': //Ctrl-W = Compter les caractères
+					cmd("compter");
+					break;
+				
+				case 'C': //Ctrl-C = Copier la sélection dans le pastebuffer
+					cmd("copier");
+					break;
+				
+				case 'X': //Ctrl-X = Couper (Copier puis supprimer) la sélection
+					cmd("copier");
+					if (selection_en_cours && !((ln_mod->num == selection.lfin->num && ((x == selection.xfin + 1 && pos_y == selection.yfin) || (x == 4 && pos_y == selection.yfin + 1 && selection.xfin == COLS - 2))) || (ln_mod->num == selection.lfin->num + 1 && x == 4 && pos_y == 1 && selection.yfin == selection.lfin->multiligne && selection.xfin == 4 + longueur_str(ln_mod->precedent->txt) % (COLS - 5))))
+					{
+						aller_a(selection.lfin->num);
+						pos_y = selection.yfin;
+						y = selection.yfin;
+						x = selection.xfin;
+						mv(y, x + 1);
+					}
+					touche_emulee = TRUE;
+					input = KEY_BACKSPACE;
+					break;
+				
+				case 'V': //Ctrl-V = Coller le contenu du pastbuffer
+					cmd("coller");
+					break;
+				
 				case 'M': //Ctrl-M = Enter
 					selection_en_cours = FALSE;
 					fichier_sauvegarde = FALSE;
@@ -1799,8 +1910,8 @@ int main (int argc, char* argv[])
 					}
 					break;
 				
-				//à venir: YFHZXCV
-				//libres: WUOJKB
+				//à venir: FHYWZ
+				//libres: UOJKB
 				}
 			}
 			else if (keyname(input)[0] == 'K' && keyname(input)[1] == 'E' && keyname(input)[2] == 'Y' && keyname(input)[3] == '_' && keyname(input)[4] == 'F')
@@ -1907,8 +2018,5 @@ int main (int argc, char* argv[])
 			else if (!strcmp(keyname(input), "kEND5")) //Ctrl-End = Aller à la fin du document
 			{cmd("aller fin");}
 		}
-		
-		if (emulation_en_attente != 0 && !touche_emulee)
-		{input = emulation_en_attente; emulation_en_attente = 0; touche_emulee = TRUE;}
 	}
 }

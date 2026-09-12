@@ -107,6 +107,30 @@ bool match_accent (int car, char accent[])
 }
 
 
+int match_accent_str (char accent[])
+//Renvoie la valeur d'input ncsurses d'un accent normal trouvé dans une string (2 char).
+//Noter que cette valeur doit être précédée du 195 typique.
+//Renvoie -1 si ce n'est pas un accent.
+{
+	#ifdef _ACCENTS_H
+	int compteur;
+	for (compteur = 0; strcmp(accent, liste_accents[compteur].minuscule) != 0 && strcmp(accent, liste_accents[compteur].majuscule) != 0 && compteur < 20; compteur++) {}
+	
+	if (!strcmp(accent, liste_accents[compteur].minuscule))
+	{return liste_accents[compteur].valeur_min;}
+	else if (!strcmp(accent, liste_accents[compteur].majuscule))
+	{return liste_accents[compteur].valeur_maj;}
+	else
+	{return -1;}
+	#else
+	if (str_est_un_accent(accent))
+	{return '?';}
+	else
+	{return -1;}
+	#endif
+}
+
+
 int longueur_str (char str[])
 //Renvoie la longueur (nombre de caractères) d'une string.
 //Cette fonction agit comme strlen(str), sauf qu'elle tient compte des accents (multicharacter constants).

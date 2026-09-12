@@ -13,7 +13,7 @@
 
 
 //Version du programme:
-#define VERSION "0.8.0"
+#define VERSION "0.8.2"
 
 //Valeurs Macros:
 #define NBRE_CAR_MAX_PAR_LIGNE 499
@@ -158,17 +158,17 @@ commande cmds[] =
 	{7, "Ouvrir un fichier", "^N", "Ouvrir un autre fichier ou en créer un.", "Utilisez cette commande pour ouvrir un autre fichier avec Coloration.\nVous devrez entrer le chemin d'accès au fichier depuis l'endroit d'où vous avez démarré Coloration.\nNotez bien que tout changement non sauvegardé au fichier en cours de modification sera perdu, puisque l'éditeur sera redémarré.\n \nVous pouvez entrer Ctrl-L pour voir la liste des fichiers présents dans ce répertoire avant de choisir.", {1, 5, 6}},
 	{8, "Aller à", "^L", "Envoyer le curseur à une certaine ligne.", "Utilisez cette commande pour emmener rapidement votre curseur au début d'une certaine ligne du fichier.", {21, 22, 9}},
 	{9, "Trouver & remplacer", "^F", "Trouver (et remplacer) une expression dans le fichier.", "Fonctionnalité à venir.\nÀ Faire!", {21, 22, 8}},
-	{10, "Ligne de commande", "^P / F4", "Envoyer une commande à l'éditeur", "Ouvre une ligne de commande Coloration en bas de l'écran.\n \nVoici la liste des commandes acceptées par cette ligne de commande ainsi qu'une brève description de leur effet ou une référence à l'article approprié de ce manuel:\n- aide -> voir \"Aide\"\n- rafraichir -> voir \"Rafraichir\"\n- ligne / aller / aller à (Argument facultatif: numéro de ligne / \"DEBUT\" / \"FIN\" / \"fin\") -> Emmène le curseur à la ligne fournie en argument ou effectue la commande \"Aller à\" si aucun argument n'est fourni. Effectue la commande \"Aller au -DÉBUT-\" ou \"Aller à la -FIN-\" si l'argument y correspond. Emmène le curseur à la dernière ligne du fichier si l'argument est \"fin\".\n- DEBUT -> voir \"Aller au -DÉBUT-\"\n- FIN -> voir \"Aller à la -FIN-\"\n- compiler -> voir \"Compiler la liste\"\n- terminal / term -> voir \"Accès au terminal\"\n- enregistrer sous / enregistrer / enr (Argument facultatif: nom du fichier) -> Effectue la commande \"Enregistrer\" si aucun argument n'est fourni ou enregistre le fichier ouvert sous le nom fourni (au même endroit).\n- sauvegarder / sauv -> Voir \"Sauvegarder\".\n- ouvrir / nouveau / ouv / nouv -> voir \"Ouvrir un fichier\". Vous pouvez aussi spécifier le nom du fichier en argument.\n- coloration / syntaxe / couleurs -> voir \"Coloration syntaxique\".\n- menu / options -> Voir \"Menu des options\".\n- parametres / param -> voir \"Paramètres avancés\".\n- accents -> voir \"Gestion des accents\".\n- credits -> Affiche la page des crédits de l'éditeur (aussi accessible par le menu des options).\n- visualiser / lister -> Affiche la liste des fichiers situés dans le dossier d'où a été ouvert l'éditeur.\n- quitter -> Ferme le programme.\n", {11, 2, 0}},
+	{10, "Ligne de commande", "^P / F4", "Envoyer une commande à l'éditeur", "Ouvre une ligne de commande Coloration en bas de l'écran.\n \nVoici la liste des commandes acceptées par cette ligne de commande ainsi qu'une brève description de leur effet ou une référence à l'article approprié de ce manuel:\n- aide -> voir \"Aide\"\n- rafraichir -> voir \"Rafraichir\"\n- copier / cp -> voir \"Copier\"\n- coller -> voir \"Coller\"\n- couper -> voir \"Couper\"\n- ligne / aller / aller à (Argument facultatif: numéro de ligne / \"DEBUT\" / \"FIN\" / \"fin\") -> Emmène le curseur à la ligne fournie en argument ou effectue la commande \"Aller à\" si aucun argument n'est fourni. Effectue la commande \"Aller au -DÉBUT-\" ou \"Aller à la -FIN-\" si l'argument y correspond. Emmène le curseur à la dernière ligne du fichier si l'argument est \"fin\".\n- DEBUT -> voir \"Aller au -DÉBUT-\"\n- FIN -> voir \"Aller à la -FIN-\"\n- compiler -> voir \"Compiler la liste\"\n- terminal / term -> voir \"Accès au terminal\"\n- enregistrer sous / enregistrer / enr (Argument facultatif: nom du fichier) -> Effectue la commande \"Enregistrer\" si aucun argument n'est fourni ou enregistre le fichier ouvert sous le nom fourni (au même endroit).\n- sauvegarder / sauv -> Voir \"Sauvegarder\".\n- ouvrir / nouveau / ouv / nouv -> voir \"Ouvrir un fichier\". Vous pouvez aussi spécifier le nom du fichier en argument.\n- compter -> voir \"Compter caractères\"\n- coloration / syntaxe / couleurs -> voir \"Coloration syntaxique\".\n- menu / options -> Voir \"Menu des options\".\n- parametres / param -> voir \"Paramètres avancés\".\n- accents -> voir \"Gestion des accents\".\n- credits -> Affiche la page des crédits de l'éditeur (aussi accessible par le menu des options).\n- visualiser / lister -> Affiche la liste des fichiers situés dans le dossier d'où a été ouvert l'éditeur.\n- quitter -> Ferme le programme.\n", {11, 0, 0}},
 	{11, "Accès au terminal", "^T", "Entrer une commande système.", "Permet d'entrer une commande bash depuis Coloration.\nEntrez Ctrl-T une deuxième fois pour que l'éditeur s'efface, laissant place à une toute nouvelle console bash prenant le contrôle de l'entièreté du terminal. Dans ce cas, n'oubliez pas d'entrer la commande bash \"exit\" pour revenir à l'éditeur.", {10, 0, 0}},
 	{12, "Compter caractères", "^W", "Compter les caractères sélectionnés ou du fichier complet.", \
-		"Indique combien de caractères on été sélectionnés. Si aucun caractère n'est sélectionné, le nombre de caractère total du fichier ouvert s'affichera.", {0, 0, 0}},
+		"Indique combien de caractères on été sélectionnés. Si aucun caractère n'est sélectionné, le nombre de caractère total du fichier ouvert s'affichera.\nLe nombre d'octets correspond quant à lui au nombre d'octets nécessaires pour stocker cette string sous un format d'array of char (char[] en C), où les accents sont stockés sur 2 octets.", {0, 0, 0}},
 	{13, "Compiler la liste", "^G", "Transformer ce fichier en liste d'objets .c.", \
 		"Utilisez cette commande comme raccourci pour transformer un fichier (qui doit avoir la bonne syntaxe (voir \"Coloration syntaxique\")) en fichiers de code C pouvant être utilisés pour compiler un scénario pour le \"text adventure game\".", {25, 26, 0}},
 	{14, "Annuler", "^Z", "Annuler la dernière action.", "Fonctionnalité à venir.\nÀ Faire!", {15, 0, 0}},
 	{15, "Refaire", "^Y", "Refaire l'action précédement annulée.", "Fonctionnalité à venir.\nÀ Faire!", {14, 0, 0}},
 	{16, "Copier", "^C", "Copier le texte sélectionné.", \
 		"Copie la sélection dans un presse-papier interne, afin de pouvoir être collée plus tard (dans le même document).\nNe fais rien si aucun caractère n'est sélectionné.", {17, 18, 0}},
-	{17, "Coller", "^V", "Coller le texte copié.", "Colle le contenu du presse-papier interne à l'endroit où se trouve le curseur.\nSi du texte était sélectionné, celui-ci sera écrasé. Si le presse-papier interne est vide, rien ne se passera et un message s'affichera.\nLe presse-papier étant interne, le texte copié doit l'avoir été dans le même fichier et dans la même instance de Coloration.", {16, 18, 0}},
+	{17, "Coller", "^V", "Coller le texte copié.", "Colle le contenu du presse-papier interne à l'endroit où se trouve le curseur.\nSi le presse-papier interne est vide, rien ne se passera et un message s'affichera.\nLe presse-papier étant interne, le texte copié doit l'avoir été dans le même fichier et dans la même instance de Coloration.", {16, 18, 0}},
 	{18, "Couper", "^X", "Couper le texte sélectionné.", \
 		"Copie la sélection dans un presse-papier interne, afin de pouvoir être collée plus tard (dans le même document), puis supprimme le texte copié du fichier.\nNe fais rien si aucun caractère n'est sélectionné.", {16, 17, 0}},
 	{19, "Aller au début", "^Home", "Aller à la première ligne du fichier.", "Appuyez sur Ctrl-Home pour revenir à la prmière ligne du fichier.\nDans certains terminaux (exemple: console Linux (tty)), Ctrl-Home n'est pas détecté. On peut alors utiliser la fonction \"Aller à\" à la place.", {20, 21, 8}},
@@ -243,7 +243,8 @@ bool barre_dispo = TRUE; //indique si un message est présentement affiché dans
 char msg_en_attente[300] = ""; //indique si un message devrait être réaffiché parce qu'il n'a pas fonctionné
 bool fichier_sauvegarde = FALSE; //indique si le fichier a été modifié depuis la dernière sauvegarde
 bool selection_en_cours = FALSE; //indique si l'usager est a sélectionné du texte
-Selection selection = {NULL, 0, 0, "", NULL, 0, 0};
+Selection selection = {NULL, 0, 0, "", NULL, 0, 0}; //informations sur le texte actuellement sélectionné
+char pastebuffer[2000] = ""; //buffer contenant la string copiée
 
 
 //Fonctions Macros:
@@ -311,6 +312,7 @@ ligne* init_ligne (int num); //initialise la structure d'une ligne en la lisant 
 ligne* insere_ligne (ligne* ln_i, unsigned pos); //insère une nouvelle ligne après la ligne reçue en paramètre, juste avant la position également reçue en paramètre
 int longueur_str (char str[]); //trouve le nombre de caractères d'une string en tenant compte des accents
 bool match_accent (int car, char accent[]); //convertit un accent reçu du clavier (int) en ce même caractère en format string
+int match_accent_str (char accent[]); //renvoit la valeur numérique d'input ncurses d'un accent donné sous format d'une string (2 bytes)
 int relativise_pos (char str[], int pos); //trouve la position réelle du curseur dans une string contenant des accents
 bool supprime_ligne (ligne* ln); //supprime une ligne et append son contenu à la ligne précédente.
 ligne* trouve_ligne (int num); //renvoie un pointeur vers la ligne correspondant au numéro de ligne reçu

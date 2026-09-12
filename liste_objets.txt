@@ -3,7 +3,6 @@ Fichier contenant la liste des objets du "text adventure game".
 Sera transformé en "liste_objets.c" par "createur_liste.c".
 L'explication de la syntaxe ainsi que d'autres notes explicatives se trouvent à la fin du fichier.
 
-
 -DÉBUT-
 
 * Permanents & Obligatoires: *
