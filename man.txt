@@ -1,0 +1,34 @@
+/en cours de développement/
+Coloration est très inspiré de GNU nano, mais n'aspire pas à le remplacer.
+
+Le but de cet éditeur est plutôt de faciliter la création et l'édition des fichiers de liste d'objets de mon projet de jeu d'aventure.
+
+/(Ctrl-A)./
+Pour l'instant, vous devez absolument démarrer le programme avec un nom de fichier déjà existant en argument.
+
+Utilisez la commande touch(1) pour créer un fichier avant de l'ouvrir.
+
+[ CONFIGURATION ]
+Vous pouvez configurer coloration à votre guise grâce à ses paramètres avancés. Pour ce faire, appuyez sur F2 dans l'interface d'édition de fichier. Vous pouvez aussi y accéder depuis le menu des options (appuyez sur Escape dans l'interface d'édition).
+
+Si vous avez compilé coloration avec le support complet des accents, vous pouvez aussi gérer ceux-ci dans les réglages des accents, accessible via les paramètres avancés ou en appuyant sur F3 dans l'interface d'édition.
+
+Coloration utilise 2 fichiers de configuration situés dans ~/.config/coloration. config.txt contient les paramètres avancés de l'éditeur, tandis que accents.txt contient les réglages avancés des accents. La syntaxe des 2 fichiers est semblable, mais différente. Elle est expliqué au début du fichier.
+
+Vous ne devriez pas modifier ces fichiers manuellement, à moins d'y être invité par le programme.
+
+[ AUTHOR ]
+Programmé en C par Nicolas Audette
+
+[ REPORTING BUGS ]
+Report bugs in the project's issue tracker at https://github.com/nico64-64/coloration/issues.
+
+[ COPYRIGHT ]
+This program is released under the MIT Licence, of which yous should have received a copy along with this program's source. Otherwise, please see the full licence text at https://github.com/nico64-64/coloration?tab=MIT-1-ov-file.
+
+[ SEE ALSO ]
+Un manuel détaillé est disponible au sein même de l'éditeur. Démarrez-le avec un fichier texte en argument, puis appuyez simultanément sur les touches Contrôle et A pour y accéder. Vous pouvez aussi y accéder par le menu des options, qui s'ouvre lorsque vus appuyez sur Escape.
+
+Ce programme est toujours en cours de développement et plusieurs fonctionnalités ne sont pas encore disponibles.
+
+Pour obtenir la dernière version de ce programme, naviguez au https://github.com/nico64-64/coloration et téléchargez la dernière release disponible.

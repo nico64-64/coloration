@@ -106,11 +106,11 @@ void gestion_arguments (char arg[])
 	{
 		printf("Coloration %s\n\n", VERSION);
 		printf("Coloration est un éditeur de texte TUI en cours de développement.\n");
-		printf("Usage: ./coloration [options] fichier.txt [options]\n\n");
-		printf("Voici la liste des options d'invocation disponibles:\n");
-		printf("--aide (-a / -?)  =  Affiche ce texte, puis quitte.\n");
-		printf("--version (-v)  =  Affiche la version de Coloration, puis quitte.\n");
-		printf("--fconfig=fichier.txt  =  Force le programme à utiliser le fichier de configuration fourni.\n\n");
+		printf("Usage: ./coloration [options] fichier.txt\n\n");
+		printf("Voici la liste des options d'invocation disponibles:\n\n");
+		printf(" --aide (-a / -?)  Affiche ce texte, puis quitte.\n");
+		printf(" --version (-v)  Affiche la version de Coloration, puis quitte.\n");
+		printf(" --fconfig=fichier.txt  Force le programme à utiliser le fichier de configuration fourni.\n\n");
 		printf("Dans Coloration, vous pouvez accéder au manuel d'aide en tout temps (Ctrl-A).\n\n");
 		exit(0);
 	}
